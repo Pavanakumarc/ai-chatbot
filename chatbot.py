@@ -9,6 +9,8 @@ import math
 import re
 from collections import Counter
 
+from tools import try_tool
+
 KNOWLEDGE = [
     ("Generative AI (GenAI) is AI that creates new content like text, images, video and voice. "
      "Examples are ChatGPT, Gemini and Claude."),
@@ -77,6 +79,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        tool_answer = try_tool(message)
+        if tool_answer:
+            return tool_answer
 
         query_words = tokenize(message)
         best_doc, best_score = None, 0.0

@@ -38,6 +38,19 @@ python3 chatbot.py
 - What is an AI agent?
 - How do I get a free GenAI certificate?
 
+## Agent tools (added 2026-12-26)
+
+Tool-calling is a trending GenAI pattern, so the chatbot can now use tools:
+
+- `calculate 25 * 4 + 10` → calculator tool
+- `what time is it` → clock tool
+- `count words in: I love Generative AI` → word counter tool
+
+## Daily trending upgrade
+
+Every day, one trending GenAI tool/idea is researched and added to this
+repo in a small, tested step.
+
 ## Next steps
 
 - [ ] Chat with your own PDF (full RAG with embeddings)
