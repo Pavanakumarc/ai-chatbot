@@ -1,0 +1,104 @@
+"""A small AI chatbot brain.
+
+It answers from a knowledge base using TF-IDF style matching
+(the same idea behind RAG: retrieve the most relevant text, then answer).
+No API key needed, so it runs anywhere Python runs.
+"""
+
+import math
+import re
+from collections import Counter
+
+KNOWLEDGE = [
+    ("Generative AI (GenAI) is AI that creates new content like text, images, video and voice. "
+     "Examples are ChatGPT, Gemini and Claude."),
+    ("Machine Learning (ML) is when a computer learns patterns from data instead of following "
+     "hand-written rules. Traditional programming is input plus rules gives output. "
+     "Machine learning is input plus output gives the model."),
+    ("A Large Language Model (LLM) generates text by predicting the next token. "
+     "A token is a small piece of text, not always a full word."),
+    ("RAG means Retrieval-Augmented Generation. The chatbot first retrieves relevant text "
+     "from your documents, then uses it to answer. This reduces wrong answers and lets "
+     "the chatbot use your own data."),
+    ("An AI agent is software that can decide steps, use tools, and complete a task with "
+     "minimal human help. Examples: a research agent that searches the web and writes a report."),
+    ("Classification predicts a category, like spam or inbox. Regression predicts a number, "
+     "like house price or arrival time in minutes."),
+    ("Overfitting is when a model memorises training data and fails on new data, "
+     "like memorising exam questions without understanding the concept."),
+    ("Prompt engineering is writing good instructions for an AI model: give context, "
+     "be specific, give examples, and ask for the output format you want."),
+    ("Python is the main language for AI work. Popular libraries are NumPy, Pandas, "
+     "scikit-learn, PyTorch, LangChain and Streamlit."),
+    ("To get a free GenAI certificate, good options are Career Essentials in Generative AI "
+     "by Microsoft and LinkedIn, and Artificial Intelligence Fundamentals by IBM SkillsBuild."),
+]
+
+GREETINGS = {"hi", "hello", "hey", "namaste", "hii", "yo"}
+STOPWORDS = {
+    "what", "is", "the", "a", "an", "of", "to", "in", "and", "or", "for",
+    "how", "why", "when", "where", "who", "me", "tell", "about", "please",
+    "do", "does", "can", "you", "i", "it", "this", "that",
+}
+
+
+def tokenize(text):
+    return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOPWORDS]
+
+
+class ChatBot:
+    def __init__(self, knowledge=None):
+        self.knowledge = knowledge or KNOWLEDGE
+        self.docs = [Counter(tokenize(doc)) for doc in self.knowledge]
+        self.doc_freq = Counter()
+        for doc in self.docs:
+            for word in doc:
+                self.doc_freq[word] += 1
+        self.total = len(self.docs)
+
+    def _idf(self, word):
+        return math.log((self.total + 1) / (self.doc_freq.get(word, 0) + 1)) + 1
+
+    def _score(self, query_words, doc):
+        score = 0.0
+        for word in query_words:
+            if word in doc:
+                score += doc[word] * self._idf(word)
+        return score
+
+    def reply(self, message):
+        text = message.strip().lower()
+        if not text:
+            return "Ask me something about GenAI, ML, RAG, or AI agents."
+        if text in GREETINGS or any(text.startswith(g + " ") for g in GREETINGS):
+            return ("Hi pavan! I'm your AI chatbot. Ask me about GenAI, ML, LLMs, "
+                    "RAG, AI agents, or free GenAI certificates.")
+        if "your name" in text:
+            return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
+        if text in {"bye", "goodbye", "see you"}:
+            return "Bye pavan! Keep learning — one project at a time."
+
+        query_words = tokenize(message)
+        best_doc, best_score = None, 0.0
+        for doc_text, doc_counts in zip(self.knowledge, self.docs):
+            score = self._score(query_words, doc_counts)
+            if score > best_score:
+                best_doc, best_score = doc_text, score
+
+        if best_doc and best_score > 0:
+            return best_doc
+        return ("I don't know that yet. Try asking about GenAI, ML, LLM, RAG, "
+                "AI agents, classification, regression, overfitting, or prompting.")
+
+
+if __name__ == "__main__":
+    bot = ChatBot()
+    print("AI Chatbot ready. Type 'bye' to exit.")
+    while True:
+        try:
+            user = input("You: ")
+        except (EOFError, KeyboardInterrupt):
+            break
+        print("Bot:", bot.reply(user))
+        if user.strip().lower() in {"bye", "goodbye"}:
+            break

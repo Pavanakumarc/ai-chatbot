@@ -1,0 +1,50 @@
+# AI Chatbot 🤖
+
+A beginner-friendly AI chatbot built by **pavan** while learning Generative AI.
+
+It answers questions about GenAI, Machine Learning, LLMs, RAG, AI agents,
+classification vs regression, overfitting, and prompt engineering.
+
+## How it works
+
+This project uses the same core idea as **RAG (Retrieval-Augmented Generation)**:
+
+1. A small knowledge base holds short facts.
+2. Your question is matched against the facts using TF-IDF scoring.
+3. The most relevant fact is retrieved and returned as the answer.
+
+No API key and no paid service are needed — it runs with plain Python.
+
+## Run it
+
+Web version:
+
+```bash
+python3 app.py
+# open http://localhost:8000
+```
+
+Terminal version:
+
+```bash
+python3 chatbot.py
+```
+
+## Example questions
+
+- What is GenAI?
+- What is RAG?
+- Classification vs regression?
+- What is an AI agent?
+- How do I get a free GenAI certificate?
+
+## Next steps
+
+- [ ] Chat with your own PDF (full RAG with embeddings)
+- [ ] Connect a real LLM API (Gemini / OpenAI)
+- [ ] Add voice input and output
+- [ ] Deploy online
+
+## Tech
+
+Python 3 · TF-IDF retrieval · HTML/CSS/JavaScript

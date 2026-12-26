@@ -1,0 +1,98 @@
+"""Web UI for the AI chatbot. Run: python3 app.py  then open http://localhost:8000"""
+
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+from chatbot import ChatBot
+
+bot = ChatBot()
+
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Chatbot by pavan</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0;
+         display: flex; justify-content: center; }
+  .wrap { width: min(720px, 94vw); padding: 24px 0 40px; }
+  h1 { font-size: 28px; margin: 8px 0 4px; }
+  p.sub { color: #94a3b8; margin: 0 0 20px; }
+  #chat { display: flex; flex-direction: column; gap: 10px; min-height: 300px; }
+  .msg { padding: 12px 16px; border-radius: 16px; max-width: 85%; line-height: 1.5; }
+  .user { background: #2563eb; color: white; align-self: flex-end; }
+  .bot { background: #1e293b; align-self: flex-start; }
+  form { display: flex; gap: 8px; margin-top: 20px; }
+  input { flex: 1; padding: 14px; border-radius: 12px; border: 1px solid #334155;
+          background: #020617; color: #e2e8f0; font-size: 16px; }
+  button { padding: 14px 22px; border: 0; border-radius: 12px; background: #22c55e;
+           color: #052e16; font-weight: 700; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤖 AI Chatbot</h1>
+  <p class="sub">Built by pavan · Ask about GenAI, ML, RAG and AI agents</p>
+  <div id="chat"><div class="msg bot">Hi pavan! Ask me anything about GenAI.</div></div>
+  <form id="form">
+    <input id="input" placeholder="What is RAG?" autocomplete="off" autofocus>
+    <button>Send</button>
+  </form>
+</div>
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+function add(text, who) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  chat.appendChild(div);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+  add(message, 'user');
+  input.value = '';
+  const res = await fetch('/chat', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message})
+  });
+  const data = await res.json();
+  add(data.reply, 'bot');
+});
+</script>
+</body>
+</html>
+"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(PAGE.encode())
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        payload = json.loads(self.rfile.read(length) or b"{}")
+        reply = bot.reply(str(payload.get("message", "")))
+        body = json.dumps({"reply": reply}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    print("AI Chatbot running at http://localhost:8000")
+    HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
