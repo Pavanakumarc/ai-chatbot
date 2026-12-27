@@ -46,6 +46,24 @@ Tool-calling is a trending GenAI pattern, so the chatbot can now use tools:
 - `what time is it` → clock tool
 - `count words in: I love Generative AI` → word counter tool
 
+## Agent memory (added 2026-12-27)
+
+Agent memory is a trending GenAI idea: LLMs forget everything between
+calls, so agents add memory. This chatbot now has both kinds, like
+LangGraph agents do:
+
+- **Short-term memory** — chat history of this conversation
+- **Long-term memory** — facts about you, saved in `memory.json`
+
+Try it:
+
+- `remember my name is pavan` → saves a fact
+- `remember I work at Amazon` → saves a note
+- `what do you remember about me?` → shows saved facts
+- `what is my name?` → recalls from memory
+- `show history` → recent chat history
+- `clear memory` → forgets everything
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this

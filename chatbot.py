@@ -9,6 +9,7 @@ import math
 import re
 from collections import Counter
 
+from memory import AgentMemory, try_memory
 from tools import try_tool
 
 KNOWLEDGE = [
@@ -32,6 +33,9 @@ KNOWLEDGE = [
      "be specific, give examples, and ask for the output format you want."),
     ("Python is the main language for AI work. Popular libraries are NumPy, Pandas, "
      "scikit-learn, PyTorch, LangChain and Streamlit."),
+    ("Agent memory lets a chatbot remember. Short-term memory is the chat history "
+     "of one conversation. Long-term memory is facts about you saved across chats, "
+     "like your name and job. Try: remember my name is pavan"),
     ("To get a free GenAI certificate, good options are Career Essentials in Generative AI "
      "by Microsoft and LinkedIn, and Artificial Intelligence Fundamentals by IBM SkillsBuild."),
 ]
@@ -50,6 +54,7 @@ def tokenize(text):
 
 class ChatBot:
     def __init__(self, knowledge=None):
+        self.memory = AgentMemory()
         self.knowledge = knowledge or KNOWLEDGE
         self.docs = [Counter(tokenize(doc)) for doc in self.knowledge]
         self.doc_freq = Counter()
@@ -69,6 +74,11 @@ class ChatBot:
         return score
 
     def reply(self, message):
+        answer = self._reply(message)
+        self.memory.add_turn(message, answer)
+        return answer
+
+    def _reply(self, message):
         text = message.strip().lower()
         if not text:
             return "Ask me something about GenAI, ML, RAG, or AI agents."
@@ -79,6 +89,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        memory_answer = try_memory(message, self.memory)
+        if memory_answer:
+            return memory_answer
 
         tool_answer = try_tool(message)
         if tool_answer:
