@@ -64,6 +64,28 @@ Try it:
 - `show history` → recent chat history
 - `clear memory` → forgets everything
 
+## Chat with your own text — mini RAG (added 2026-12-28)
+
+"Chat with your PDFs/documents" is a trending GenAI project, and RAG is
+one of the most-asked GenAI skills in interviews. This chatbot now does
+a beginner version with your own text (`rag.py`):
+
+1. Teach it text or load a file — the text is split into small chunks.
+2. Ask a question — the most relevant chunk is retrieved with TF-IDF
+   scoring (real RAG systems use embeddings for this step).
+3. The answer comes from your text, and the source is named.
+
+Try it:
+
+- `load file sample_notes.txt` → learn from the sample file
+- `Where does Pavan work in Bengaluru?` → answer from your text
+- `learn: The capital of Karnataka is Bengaluru.` → teach any text
+- `show docs` → what the bot has learned
+- `forget docs` → clear learned text
+
+Questions that don't match your text still use the built-in knowledge
+base, so nothing old breaks.
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this
@@ -71,6 +93,7 @@ repo in a small, tested step.
 
 ## Next steps
 
+- [x] Chat with your own text (mini RAG, added 2026-12-28)
 - [ ] Chat with your own PDF (full RAG with embeddings)
 - [ ] Connect a real LLM API (Gemini / OpenAI)
 - [ ] Add voice input and output

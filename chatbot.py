@@ -10,6 +10,7 @@ import re
 from collections import Counter
 
 from memory import AgentMemory, try_memory
+from rag import DocumentStore, try_rag
 from tools import try_tool
 
 KNOWLEDGE = [
@@ -55,6 +56,7 @@ def tokenize(text):
 class ChatBot:
     def __init__(self, knowledge=None):
         self.memory = AgentMemory()
+        self.documents = DocumentStore()
         self.knowledge = knowledge or KNOWLEDGE
         self.docs = [Counter(tokenize(doc)) for doc in self.knowledge]
         self.doc_freq = Counter()
@@ -97,6 +99,17 @@ class ChatBot:
         tool_answer = try_tool(message)
         if tool_answer:
             return tool_answer
+
+        rag_answer = try_rag(message, self.documents)
+        if rag_answer:
+            return rag_answer
+
+        # Chat with your own text: if a learned chunk matches the
+        # question well, answer from it and name the source (RAG).
+        found = self.documents.search(message)
+        if found:
+            source, chunk = found
+            return f"From your text ({source}): {chunk}"
 
         query_words = tokenize(message)
         best_doc, best_score = None, 0.0

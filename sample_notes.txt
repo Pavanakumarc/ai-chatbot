@@ -1,0 +1,5 @@
+Pavan works at Amazon in Bengaluru, in the Marathahalli area. He is learning Generative AI to grow his career and find better job opportunities.
+
+Pavan built an AI chatbot project on GitHub. The chatbot can use agent tools like a calculator, a clock and a word counter. It also has agent memory, so it can remember facts about its user.
+
+A RAG system answers questions from your own documents. First it retrieves the most relevant passage, then it uses that passage to answer. This reduces wrong answers because the answer comes from real text, not from memory alone.
