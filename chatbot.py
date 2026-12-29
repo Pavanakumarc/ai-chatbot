@@ -12,6 +12,7 @@ from collections import Counter
 from memory import AgentMemory, try_memory
 from rag import DocumentStore, try_rag
 from tools import try_tool
+from voice import try_voice
 
 KNOWLEDGE = [
     ("Generative AI (GenAI) is AI that creates new content like text, images, video and voice. "
@@ -39,6 +40,10 @@ KNOWLEDGE = [
      "like your name and job. Try: remember my name is pavan"),
     ("To get a free GenAI certificate, good options are Career Essentials in Generative AI "
      "by Microsoft and LinkedIn, and Artificial Intelligence Fundamentals by IBM SkillsBuild."),
+    ("A voice agent is an AI you talk to and it talks back. The classic design is a cascaded "
+     "pipeline: speech-to-text turns your voice into text, the chatbot brain answers, and "
+     "text-to-speech speaks the reply. Newer speech-to-speech models do it in one step. "
+     "Try: voice help"),
 ]
 
 GREETINGS = {"hi", "hello", "hey", "namaste", "hii", "yo"}
@@ -91,6 +96,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        voice_answer = try_voice(message)
+        if voice_answer:
+            return voice_answer
 
         memory_answer = try_memory(message, self.memory)
         if memory_answer:

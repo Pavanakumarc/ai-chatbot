@@ -7,7 +7,7 @@ from chatbot import ChatBot
 
 bot = ChatBot()
 
-PAGE = """<!DOCTYPE html>
+PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -28,6 +28,11 @@ PAGE = """<!DOCTYPE html>
           background: #020617; color: #e2e8f0; font-size: 16px; }
   button { padding: 14px 22px; border: 0; border-radius: 12px; background: #22c55e;
            color: #052e16; font-weight: 700; font-size: 16px; cursor: pointer; }
+  button.icon { padding: 14px 16px; background: #1e293b; color: #e2e8f0;
+                border: 1px solid #334155; }
+  button.icon.on { background: #2563eb; color: white; }
+  button.icon.listening { background: #dc2626; color: white; }
+  #voice-note { color: #94a3b8; font-size: 14px; margin-top: 10px; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -36,9 +41,12 @@ PAGE = """<!DOCTYPE html>
   <p class="sub">Built by pavan · Ask about GenAI, ML, RAG and AI agents</p>
   <div id="chat"><div class="msg bot">Hi pavan! Ask me anything about GenAI.</div></div>
   <form id="form">
-    <input id="input" placeholder="What is RAG?" autocomplete="off" autofocus>
+    <button type="button" id="mic" class="icon" title="Speak your question">🎤</button>
+    <input id="input" placeholder="What is RAG? Or tap 🎤 and speak" autocomplete="off" autofocus>
+    <button type="button" id="speaker" class="icon" title="Hear replies spoken aloud">🔊</button>
     <button>Send</button>
   </form>
+  <div id="voice-note"></div>
 </div>
 <script>
 const chat = document.getElementById('chat');
@@ -51,12 +59,8 @@ function add(text, who) {
   chat.appendChild(div);
   window.scrollTo(0, document.body.scrollHeight);
 }
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const message = input.value.trim();
-  if (!message) return;
+async function send(message) {
   add(message, 'user');
-  input.value = '';
   const res = await fetch('/chat', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -64,7 +68,64 @@ form.addEventListener('submit', async (e) => {
   });
   const data = await res.json();
   add(data.reply, 'bot');
+  speak(data.reply);
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = '';
+  send(message);
 });
+
+// --- Voice mode (added 2026-12-29): a beginner voice agent ---
+// Cascaded pipeline: speech-to-text -> chatbot brain -> text-to-speech,
+// using the browser's free built-in speech tools. No API key needed.
+const micBtn = document.getElementById('mic');
+const speakerBtn = document.getElementById('speaker');
+const voiceNote = document.getElementById('voice-note');
+let speakReplies = false;
+
+speakerBtn.addEventListener('click', () => {
+  speakReplies = !speakReplies;
+  speakerBtn.classList.toggle('on', speakReplies);
+  voiceNote.textContent = speakReplies
+    ? '🔊 Voice replies ON — I will speak my answers.'
+    : 'Voice replies OFF.';
+  if (!speakReplies && window.speechSynthesis) speechSynthesis.cancel();
+});
+
+function speak(text) {
+  if (!speakReplies || !window.speechSynthesis) return;
+  const clean = text.replace(/https?:\/\/\S+/g, 'the link')
+                    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '');
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'en-IN';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utter);
+}
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Recognition) {
+  micBtn.disabled = true;
+  voiceNote.textContent = '🎤 Voice input needs Chrome or Edge. Typing still works.';
+} else {
+  const recog = new Recognition();
+  recog.lang = 'en-IN';
+  recog.interimResults = false;
+  micBtn.addEventListener('click', () => {
+    voiceNote.textContent = '🎤 Listening… speak now.';
+    micBtn.classList.add('listening');
+    recog.start();
+  });
+  recog.onresult = (e) => {
+    const heard = e.results[0][0].transcript.trim();
+    voiceNote.textContent = 'Heard: "' + heard + '"';
+    if (heard) send(heard);
+  };
+  recog.onerror = () => { voiceNote.textContent = '🎤 Could not hear that. Try again.'; };
+  recog.onend = () => micBtn.classList.remove('listening');
+}
 </script>
 </body>
 </html>

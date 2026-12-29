@@ -86,6 +86,22 @@ Try it:
 Questions that don't match your text still use the built-in knowledge
 base, so nothing old breaks.
 
+## Voice mode — talk to the chatbot (added 2026-12-29)
+
+Voice agents are a top trending GenAI idea: you talk, the AI talks back.
+Big apps chain three steps — speech-to-text (STT) → chatbot brain →
+text-to-speech (TTS). This chatbot now does the same beginner pipeline
+in the web version, using your browser's free built-in speech tools
+(no API key):
+
+1. Run `python3 app.py` and open http://localhost:8000 (Chrome works best).
+2. Tap **🎤** and speak your question — it becomes text and is sent.
+3. Tap **🔊** to turn voice replies on — answers are spoken aloud.
+
+In the terminal version, type `voice help` to learn how it works, or
+`speak: Hello pavan` to see text cleaned for speaking. Ask
+`What is a voice agent?` for the concept.
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this
@@ -96,7 +112,7 @@ repo in a small, tested step.
 - [x] Chat with your own text (mini RAG, added 2026-12-28)
 - [ ] Chat with your own PDF (full RAG with embeddings)
 - [ ] Connect a real LLM API (Gemini / OpenAI)
-- [ ] Add voice input and output
+- [x] Add voice input and output (voice mode, added 2026-12-29)
 - [ ] Deploy online
 
 ## Tech
