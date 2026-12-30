@@ -102,6 +102,29 @@ In the terminal version, type `voice help` to learn how it works, or
 `speak: Hello pavan` to see text cleaned for speaking. Ask
 `What is a voice agent?` for the concept.
 
+## Local LLM with Ollama (added 2026-12-30)
+
+Running LLMs locally is a top trending GenAI idea: the model runs on
+your own laptop — no API key, no per-token cost, and your data stays
+private. **Ollama** is the popular beginner tool for this. This
+chatbot can now ask your local model (`local_llm.py`, plain Python,
+no extra packages):
+
+1. Install Ollama from https://ollama.com
+2. `ollama pull llama3.2` (download a small model)
+3. `ollama serve` (starts the local server, often automatic)
+
+Try it:
+
+- `ollama status` → is Ollama running? which models do you have?
+- `ask local llm: What is RAG?` → answer from your local model
+- `local llm help` → setup guide
+- `What is a local LLM?` → the concept, in simple English
+
+If Ollama is not running, the chatbot says so clearly and keeps
+working with its built-in knowledge — nothing breaks. Use another
+model with `OLLAMA_MODEL=qwen3 python3 chatbot.py`.
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this
@@ -111,6 +134,7 @@ repo in a small, tested step.
 
 - [x] Chat with your own text (mini RAG, added 2026-12-28)
 - [ ] Chat with your own PDF (full RAG with embeddings)
+- [x] Connect a local LLM with Ollama (added 2026-12-30)
 - [ ] Connect a real LLM API (Gemini / OpenAI)
 - [x] Add voice input and output (voice mode, added 2026-12-29)
 - [ ] Deploy online

@@ -9,6 +9,7 @@ import math
 import re
 from collections import Counter
 
+from local_llm import try_local_llm
 from memory import AgentMemory, try_memory
 from rag import DocumentStore, try_rag
 from tools import try_tool
@@ -44,6 +45,10 @@ KNOWLEDGE = [
      "pipeline: speech-to-text turns your voice into text, the chatbot brain answers, and "
      "text-to-speech speaks the reply. Newer speech-to-speech models do it in one step. "
      "Try: voice help"),
+    ("A local LLM runs on your own computer instead of a cloud API, so there is no API key, "
+     "no per-token cost, and your data stays private. Ollama is the popular beginner tool: "
+     "install it, run 'ollama pull llama3.2', then 'ollama serve'. This chatbot can ask it "
+     "with: ask local llm: What is RAG? Check with: ollama status"),
 ]
 
 GREETINGS = {"hi", "hello", "hey", "namaste", "hii", "yo"}
@@ -96,6 +101,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        local_llm_answer = try_local_llm(message)
+        if local_llm_answer:
+            return local_llm_answer
 
         voice_answer = try_voice(message)
         if voice_answer:
