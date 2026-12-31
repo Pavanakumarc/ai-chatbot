@@ -125,6 +125,30 @@ If Ollama is not running, the chatbot says so clearly and keeps
 working with its built-in knowledge — nothing breaks. Use another
 model with `OLLAMA_MODEL=qwen3 python3 chatbot.py`.
 
+## LangGraph-style agent graph (added 2026-12-31)
+
+**LangGraph** (from the LangChain team) is a trending framework for
+building AI agents as a graph, used for production agents that need
+control, memory and retry logic. Three ideas explain it:
+
+- **State** — a shared notebook every step reads and updates
+- **Nodes** — steps that do work
+- **Edges** — arrows deciding the next step; conditional edges can
+  loop back, so the agent can retry and self-correct
+
+This chatbot now has a beginner mini version in pure Python
+(`agent_graph.py`, no API key): **plan -> act -> check**, and if the
+check fails, it loops back once with a simpler question. The steps
+are shown after the answer, like a trace.
+
+Try it:
+
+- `agent graph: What is RAG?` -> plan/act/check trace + answer
+- `run agent: calculate 25 * 4 + 10` -> tool intent, answer 110
+- `langgraph help` -> the concept in simple English
+- `What is LangGraph?` -> the concept, in simple English
+
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this

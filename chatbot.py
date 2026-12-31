@@ -9,6 +9,7 @@ import math
 import re
 from collections import Counter
 
+from agent_graph import try_agent_graph
 from local_llm import try_local_llm
 from memory import AgentMemory, try_memory
 from rag import DocumentStore, try_rag
@@ -45,6 +46,10 @@ KNOWLEDGE = [
      "pipeline: speech-to-text turns your voice into text, the chatbot brain answers, and "
      "text-to-speech speaks the reply. Newer speech-to-speech models do it in one step. "
      "Try: voice help"),
+    ("LangGraph is a trending framework from the LangChain team for building AI agents "
+     "as a graph: state is a shared notebook, nodes are steps, and edges are arrows "
+     "deciding the next step. Conditional edges let the agent loop back and retry, "
+     "which is how production agents self-correct. Try: agent graph: What is RAG?"),
     ("A local LLM runs on your own computer instead of a cloud API, so there is no API key, "
      "no per-token cost, and your data stays private. Ollama is the popular beginner tool: "
      "install it, run 'ollama pull llama3.2', then 'ollama serve'. This chatbot can ask it "
@@ -101,6 +106,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        graph_answer = try_agent_graph(message, self._reply)
+        if graph_answer:
+            return graph_answer
 
         local_llm_answer = try_local_llm(message)
         if local_llm_answer:
