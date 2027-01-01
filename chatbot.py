@@ -13,6 +13,7 @@ from agent_graph import try_agent_graph
 from local_llm import try_local_llm
 from memory import AgentMemory, try_memory
 from rag import DocumentStore, try_rag
+from structured_output import try_structured
 from tools import try_tool
 from voice import try_voice
 
@@ -54,6 +55,10 @@ KNOWLEDGE = [
      "no per-token cost, and your data stays private. Ollama is the popular beginner tool: "
      "install it, run 'ollama pull llama3.2', then 'ollama serve'. This chatbot can ask it "
      "with: ask local llm: What is RAG? Check with: ollama status"),
+    ("Structured output means the AI replies in a fixed JSON shape called a schema, so code "
+     "can parse it safely without guessing. JSON mode only guarantees valid JSON; structured "
+     "output also guarantees required fields and right types. OpenAI, Claude and Gemini all "
+     "support it. Try: json answer: What is RAG?"),
 ]
 
 GREETINGS = {"hi", "hello", "hey", "namaste", "hii", "yo"}
@@ -106,6 +111,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        structured_answer = try_structured(message, self._reply)
+        if structured_answer:
+            return structured_answer
 
         graph_answer = try_agent_graph(message, self._reply)
         if graph_answer:

@@ -149,6 +149,30 @@ Try it:
 - `What is LangGraph?` -> the concept, in simple English
 
 
+## Structured output — JSON answers (added 2027-01-01)
+
+**Structured output** is a trending GenAI pattern: instead of free
+text, the model must reply in a fixed JSON shape called a **schema**,
+so your code can parse it safely without guessing. OpenAI, Anthropic
+(Claude) and Google (Gemini) all ship schema-constrained output.
+Remember: JSON mode only guarantees *valid JSON*; structured output
+also guarantees it *matches your schema* — required fields present,
+right types, no extra fields.
+
+This chatbot now has a beginner pure-Python version
+(`structured_output.py`, no API key): answers are wrapped in a schema
+and validated, sentences are extracted into JSON fields (unknown
+fields stay `null`, like real strict schemas), and pasted JSON can be
+checked against a demo schema.
+
+Try it:
+
+- `json answer: What is RAG?` -> validated JSON answer
+- `extract json: My name is pavan and I work at Amazon in Bengaluru`
+- `validate json: {"name": "pavan", "topic": "RAG", "score": 9}`
+- `structured help` -> the concept in simple English
+- `What is structured output?` -> the concept, in simple English
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this
