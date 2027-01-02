@@ -173,6 +173,27 @@ Try it:
 - `structured help` -> the concept in simple English
 - `What is structured output?` -> the concept, in simple English
 
+## LLM evaluation — evals (added 2027-01-02)
+
+**Evals** are unit tests for AI, and a top trending GenAI skill:
+how do you know a change made the chatbot better, not worse?
+
+1. **Golden dataset** — fixed questions with expected answers/keywords.
+2. **Scoring** — code checks first (keywords, exact match, JSON schema);
+   **LLM-as-judge** (another model grades with a rubric) for open-ended quality.
+3. **Regression gate** — run evals after every prompt/model/RAG change
+   and compare the score; ship only if it does not drop.
+
+Tools: LangSmith, Langfuse. This chatbot now has a beginner pure-Python
+version (`evaluation.py`, no API key) with an 8-question golden dataset.
+
+Try it:
+
+- `run evals` -> PASS/FAIL per question + score (currently 8/8, 100%)
+- `golden dataset` -> the fixed test questions
+- `eval help` -> the concept in simple English
+- `What is LLM evaluation?` -> the concept, in simple English
+
 ## Daily trending upgrade
 
 Every day, one trending GenAI tool/idea is researched and added to this

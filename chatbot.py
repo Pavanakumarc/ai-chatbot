@@ -10,6 +10,7 @@ import re
 from collections import Counter
 
 from agent_graph import try_agent_graph
+from evaluation import try_evaluation
 from local_llm import try_local_llm
 from memory import AgentMemory, try_memory
 from rag import DocumentStore, try_rag
@@ -59,6 +60,9 @@ KNOWLEDGE = [
      "can parse it safely without guessing. JSON mode only guarantees valid JSON; structured "
      "output also guarantees required fields and right types. OpenAI, Claude and Gemini all "
      "support it. Try: json answer: What is RAG?"),
+    ("LLM evaluation (evals) is unit tests for AI: a golden dataset of fixed questions "
+     "with expected answers, scored by code checks or an LLM-as-judge, run after every "
+     "change to catch regressions. Tools include LangSmith and Langfuse. Try: run evals"),
 ]
 
 GREETINGS = {"hi", "hello", "hey", "namaste", "hii", "yo"}
@@ -111,6 +115,10 @@ class ChatBot:
             return "I'm Kai's AI Chatbot, built for pavan's GenAI learning project."
         if text in {"bye", "goodbye", "see you"}:
             return "Bye pavan! Keep learning — one project at a time."
+
+        eval_answer = try_evaluation(message, self._reply)
+        if eval_answer:
+            return eval_answer
 
         structured_answer = try_structured(message, self._reply)
         if structured_answer:
